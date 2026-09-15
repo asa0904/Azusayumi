@@ -18,5 +18,6 @@
   </Folder>
   <Folder Name="/tuning/">
     <Project Path="tuning/Azusayumi.Tuning.GD/Azusayumi.Tuning.GD.csproj" Id="3a12b621-9ad0-49af-9326-73fa5c91e81b" />
+    <Project Path="tuning/Azusayumi.Tuning.Spsa/Azusayumi.Tuning.Spsa.csproj" Id="9a90158d-766d-4482-82bd-6febff41cac1" />
   </Folder>
 </Solution>
