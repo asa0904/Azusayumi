@@ -34,13 +34,14 @@ namespace Azusayumi.Core.Search
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void Age()
         {
+            short decayFactor = SearchParameters.HistoryDecayFactor;
             for (int i = 0; i < _whiteHistories.Length; i++)
             {
-                _whiteHistories[i] >>= 3;
+                _whiteHistories[i] /= decayFactor;
             }
             for (int i = 0; i < _blackHistories.Length; i++)
             {
-                _blackHistories[i] >>= 3;
+                _blackHistories[i] /= decayFactor;
             }
         }
 

@@ -51,7 +51,7 @@ namespace Azusayumi.Core.Search
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal void Age()
         {
-            _generation += 4;
+            _generation += SearchParameters.TTAgingIncrement;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
