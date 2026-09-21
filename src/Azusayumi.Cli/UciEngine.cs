@@ -34,6 +34,10 @@ namespace Azusayumi.Cli
             Console.WriteLine("option name Clear Hash type button");
             Console.WriteLine("option name Ponder type check default false");
             Console.WriteLine("option name MultiPV type spin default 1 min 1 max 256");
+#if TUNING
+            Console.WriteLine($"option name TTAgingIncrement type spin default {SearchParameters.TTAgingIncrement} min {ushort.MinValue} max {ushort.MaxValue}");
+            Console.WriteLine($"option name HistoryDecayFactor type spin default {SearchParameters.HistoryDecayFactor} min {short.MinValue} max {short.MaxValue}");
+#endif
         }
 
         internal void Clear()
@@ -94,6 +98,30 @@ namespace Azusayumi.Cli
                     Console.WriteLine("MultiPV value must be between 1 and 256.");
                 }
             }
+#if TUNING
+            else if (name.SequenceEqual("TTAgingIncrement"))
+            {
+                if (ushort.TryParse(value, out ushort increment))
+                {
+                    SearchParameters.TTAgingIncrement = increment;
+                }
+                else
+                {
+                    Console.WriteLine($"TTAgingIncrement value must be between {ushort.MinValue} and {ushort.MaxValue}.");
+                }
+            }
+            else if (name.SequenceEqual("HistoryDecayFactor"))
+            {
+                if (short.TryParse(value, out short decayFactor))
+                {
+                    SearchParameters.HistoryDecayFactor = decayFactor;
+                }
+                else
+                {
+                    Console.WriteLine($"HistoryDecayFactor value must be between {short.MinValue} and {short.MaxValue}.");
+                }
+            }
+#endif
             else
             {
                 Console.WriteLine($"Unknown option: {name}");
