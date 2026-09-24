@@ -47,6 +47,18 @@ namespace Azusayumi.Cli
 
             _uciOptions.Add(new TuningOption<short>("HistoryDecayFactor", defaultValue: SearchParameters.HistoryDecayFactor,
                 action: static factor => SearchParameters.HistoryDecayFactor = factor));
+
+            _uciOptions.Add(new TuningOption<int>("LmrDepth", defaultValue: SearchParameters.LmrDepth,
+                action: static depth => SearchParameters.LmrDepth = depth));
+
+            _uciOptions.Add(new TuningOption<int>("LmrMoveCount", defaultValue: SearchParameters.LmrMoveCount,
+                action: static count => SearchParameters.LmrMoveCount = count));
+
+            _uciOptions.Add(new TuningOption<double>("LmrScale", defaultValue: SearchParameters.LmrScale,
+                action: static scale => SearchParameters.LmrScale = scale));
+
+            _uciOptions.Add(new TuningOption<double>("LmrOffset", defaultValue: SearchParameters.LmrOffset,
+                action: static offset => SearchParameters.LmrOffset = offset));
 #endif
 
             _searchManager.Start<UciLogger>();
@@ -81,7 +93,7 @@ namespace Azusayumi.Cli
                     option.Apply(value);
                     isFound = true;
                 }
-                }
+            }
 
             if (!isFound)
             {
