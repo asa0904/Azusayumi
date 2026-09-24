@@ -7,37 +7,53 @@ namespace Azusayumi.Cli
 {
     internal class UciEngine
     {
-        private readonly Board          _board;
-        private readonly SearchSettings _settings;
-        private readonly SearchManager  _searchManager;
-        private readonly TraceContext   _traceContext;
+        private readonly Board            _board;
+        private readonly SearchSettings   _settings;
+        private readonly SearchManager    _searchManager;
+        private readonly List<IUciOption> _uciOptions;
+        private readonly TraceContext     _traceContext;
 
         internal UciEngine()
         {
             _board         = new Board();
             _settings      = new SearchSettings();
             _searchManager = new SearchManager(_settings);
+            _uciOptions    = [];
             _traceContext  = new TraceContext();
+
+            _uciOptions.Add(new SpinOption("Threads", defaultValue: 1, minValue: 1, maxValue: 128,
+                action: threads => _searchManager.SetThreads<UciLogger>(threads)));
+            
+            _uciOptions.Add(new SpinOption("Hash", defaultValue: 32, minValue: 1, maxValue: 262144,
+                action: sizeMB => _searchManager.SetHash(sizeMB)));
+
+            _uciOptions.Add(new ButtonOption("Clear Hash", action: () => _searchManager.ClearHash()));
+
+            _uciOptions.Add(new CheckOption("Ponder", defaultValue: false,
+                action: ponderEnabled => _settings.PonderEnabled = ponderEnabled));
+            
+            _uciOptions.Add(new SpinOption("MultiPV", defaultValue: 1, minValue: 1, maxValue: 256,
+                action: multiPV => _settings.PVCount = multiPV));
+#if TUNING
+            _uciOptions.Add(new TuningOption<ushort>("TTAgingIncrement", defaultValue: SearchParameters.TTAgingIncrement,
+                action: static increment => SearchParameters.TTAgingIncrement = increment));
+
+            _uciOptions.Add(new TuningOption<short>("HistoryDecayFactor", defaultValue: SearchParameters.HistoryDecayFactor,
+                action: static factor => SearchParameters.HistoryDecayFactor = factor));
+#endif
 
             _searchManager.Start<UciLogger>();
         }
 
-        internal static void PrintUciInfo()
+        internal void PrintUciInfo()
         {
             Assembly assembly = Assembly.GetExecutingAssembly();
             string? version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
             Console.WriteLine($"id name Azusayumi {version}");
             Console.WriteLine("id author Asato Kamamoto");
-            Console.WriteLine("option name Threads type spin default 1 min 1 max 128");
-            Console.WriteLine("option name Hash type spin default 32 min 1 max 262144");
-            Console.WriteLine("option name Clear Hash type button");
-            Console.WriteLine("option name Ponder type check default false");
-            Console.WriteLine("option name MultiPV type spin default 1 min 1 max 256");
-#if TUNING
-            Console.WriteLine($"option name TTAgingIncrement type spin default {SearchParameters.TTAgingIncrement} min {ushort.MinValue} max {ushort.MaxValue}");
-            Console.WriteLine($"option name HistoryDecayFactor type spin default {SearchParameters.HistoryDecayFactor} min {short.MinValue} max {short.MaxValue}");
-#endif
+
+            foreach (IUciOption option in _uciOptions) { option.Print(); }
         }
 
         internal void Clear()
@@ -50,79 +66,17 @@ namespace Azusayumi.Cli
 
         internal void SetOption(ReadOnlySpan<char> name, ReadOnlySpan<char> value)
         {
-            if (name.SequenceEqual("Threads"))
+            bool isFound = false;
+            foreach (IUciOption option in _uciOptions)
             {
-                if (int.TryParse(value, out int threads) && (threads is >= 1 and <= 128))
+                if (name.SequenceEqual(option.Name))
                 {
-                    _searchManager.SetThreads<UciLogger>(threads);
+                    option.Apply(value);
+                    isFound = true;
                 }
-                else
-                {
-                    Console.WriteLine("Threads value must be between 1 and 128.");
                 }
-            }
-            else if (name.SequenceEqual("Hash"))
-            {
-                if (int.TryParse(value, out int sizeMB) && (sizeMB is >= 1 and <= 262144))
-                {
-                    _searchManager.SetHash(sizeMB);
-                }
-                else
-                {
-                    Console.WriteLine("Hash value must be between 1 and 262144.");
-                }
-            }
-            else if(name.SequenceEqual("Clear Hash"))
-            {
-                _searchManager.ClearHash();
-            }
-            else if (name.SequenceEqual("Ponder"))
-            {
-                if (bool.TryParse(value, out bool ponderEnabled))
-                {
-                    _settings.PonderEnabled = ponderEnabled;
-                }
-                else
-                {
-                    Console.WriteLine("Ponder value must be either 'true' or 'false'.");
-                }
-            }
-            else if (name.SequenceEqual("MultiPV"))
-            {
-                if (int.TryParse(value, out int multiPV) && (multiPV is >= 1 and <= 256))
-                {
-                    _settings.PVCount = multiPV;
-                }
-                else
-                {
-                    Console.WriteLine("MultiPV value must be between 1 and 256.");
-                }
-            }
-#if TUNING
-            else if (name.SequenceEqual("TTAgingIncrement"))
-            {
-                if (ushort.TryParse(value, out ushort increment))
-                {
-                    SearchParameters.TTAgingIncrement = increment;
-                }
-                else
-                {
-                    Console.WriteLine($"TTAgingIncrement value must be between {ushort.MinValue} and {ushort.MaxValue}.");
-                }
-            }
-            else if (name.SequenceEqual("HistoryDecayFactor"))
-            {
-                if (short.TryParse(value, out short decayFactor))
-                {
-                    SearchParameters.HistoryDecayFactor = decayFactor;
-                }
-                else
-                {
-                    Console.WriteLine($"HistoryDecayFactor value must be between {short.MinValue} and {short.MaxValue}.");
-                }
-            }
-#endif
-            else
+
+            if (!isFound)
             {
                 Console.WriteLine($"Unknown option: {name}");
             }

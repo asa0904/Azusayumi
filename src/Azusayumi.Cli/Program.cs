@@ -51,7 +51,7 @@
             }
             else if (token.SequenceEqual("uci"))
             {
-                UciEngine.PrintUciInfo();
+                _engine.PrintUciInfo();
                 Console.WriteLine("uciok");
             }
             else if (token.SequenceEqual("setoption"))
