@@ -26,10 +26,10 @@ namespace Azusayumi.Core.Search
             Settings = settings;
 
             _stopwatch          = new System.Diagnostics.Stopwatch();
-            _transpositionTable = new(sizeMB: 32);
+            _transpositionTable = new(Settings.HashSizeMB);
             _stopSignal         = new ManualResetEventSlim(initialState: false);
 
-            _workers = new SearchWorker[1];
+            _workers = new SearchWorker[Settings.Threads];
             for (int i = 0; i < _workers.Length; i++)
             {
                 _workers[i] = new SearchWorker(threadId: i, manager: this);

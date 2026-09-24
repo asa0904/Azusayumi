@@ -15,24 +15,31 @@ namespace Azusayumi.Cli
 
         internal UciEngine()
         {
+            _settings = new SearchSettings()
+            {
+                Threads       = 1,
+                HashSizeMB    = 32,
+                PonderEnabled = false,
+                PVCount       = 1,
+            };
+
             _board         = new Board();
-            _settings      = new SearchSettings();
             _searchManager = new SearchManager(_settings);
             _uciOptions    = [];
             _traceContext  = new TraceContext();
 
-            _uciOptions.Add(new SpinOption("Threads", defaultValue: 1, minValue: 1, maxValue: 128,
+            _uciOptions.Add(new SpinOption("Threads", defaultValue: _settings.Threads, minValue: 1, maxValue: 128,
                 action: threads => _searchManager.SetThreads<UciLogger>(threads)));
             
-            _uciOptions.Add(new SpinOption("Hash", defaultValue: 32, minValue: 1, maxValue: 262144,
+            _uciOptions.Add(new SpinOption("Hash", defaultValue: _settings.HashSizeMB, minValue: 1, maxValue: 262144,
                 action: sizeMB => _searchManager.SetHash(sizeMB)));
 
             _uciOptions.Add(new ButtonOption("Clear Hash", action: () => _searchManager.ClearHash()));
 
-            _uciOptions.Add(new CheckOption("Ponder", defaultValue: false,
+            _uciOptions.Add(new CheckOption("Ponder", defaultValue: _settings.PonderEnabled,
                 action: ponderEnabled => _settings.PonderEnabled = ponderEnabled));
             
-            _uciOptions.Add(new SpinOption("MultiPV", defaultValue: 1, minValue: 1, maxValue: 256,
+            _uciOptions.Add(new SpinOption("MultiPV", defaultValue: _settings.PVCount, minValue: 1, maxValue: 256,
                 action: multiPV => _settings.PVCount = multiPV));
 #if TUNING
             _uciOptions.Add(new TuningOption<ushort>("TTAgingIncrement", defaultValue: SearchParameters.TTAgingIncrement,
