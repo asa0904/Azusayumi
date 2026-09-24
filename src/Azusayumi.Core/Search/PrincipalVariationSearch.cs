@@ -9,7 +9,7 @@ namespace Azusayumi.Core.Search
         {
             if (_threadId == 0 && (_nodes & 1023) == 0 && _manager.ShouldStop()) { return DrawValue; }
 
-            if (depth == 0)
+            if (depth <= 0)
             {
 #if COLLECT_STATS
                 _statistics.HorizonNodes++;
@@ -121,7 +121,7 @@ namespace Azusayumi.Core.Search
         {
             if (_threadId == 0 && (_nodes & 1023) == 0 && _manager.ShouldStop()) { return DrawValue; }
 
-            if (depth == 0)
+            if (depth <= 0)
             {
 #if COLLECT_STATS
                 _statistics.HorizonNodes++;
@@ -154,6 +154,7 @@ namespace Azusayumi.Core.Search
                 ttMove = ttEntry.Move;
             }
 
+            int      alpha     = beta - 1;
             int      bestValue = -Infinity;
             Move     bestMove  = Move.Null;
             NodeType nodeType  = NodeType.All;
@@ -162,14 +163,51 @@ namespace Azusayumi.Core.Search
             MoveBuffer buffer = new(_moveArrayPool.GetSpan(ply));
             MoveGenerator<TColor>.GenerateLegalMoves(ref buffer, _board, isInCheck);
             Span<ScoredMove> scoredMoves = buffer.AsSpan();
-            MoveOrdering.Score<TColor>(scoredMoves, ttMove, _killerTable[ply, 0], _killerTable[ply, 1], _historyTable, _board);
+            
+            Move firstKiller  = _killerTable[ply, 0];
+            Move secondKiller = _killerTable[ply, 1];
+            MoveOrdering.Score<TColor>(scoredMoves, ttMove, firstKiller, secondKiller, _historyTable, _board);
 
             for (int i = 0; i < scoredMoves.Length; i++)
             {
                 Move move = MoveOrdering.Select(i, scoredMoves);
 
+                bool isQuiet = _board.IsQuiet(move);
+
                 _board.MakeMove<TColor>(move);
-                int value = -OppositeNullWindowSearch<TColor>(depth - 1, ply + 1, -(beta - 1));
+
+                int value;
+                if (depth >= SearchParameters.LmrDepth
+                 && i + 1 >= SearchParameters.LmrMoveCount
+                 && !isInCheck
+                 && move != firstKiller
+                 && move != secondKiller
+                 && isQuiet
+                 && move.Type != MoveType.Promotion)
+                {
+                    int reduction = SearchParameters.GetLmrReduction(depth, i + 1);
+                    value = -OppositeNullWindowSearch<TColor>(depth - reduction - 1, ply + 1, -alpha);
+
+                    if (value > alpha)
+                    {
+#if COLLECT_STATS
+                        _statistics.ResearchCount++;
+                        long nodesBefore = _statistics.TotalNodes;
+#endif
+
+                        value = -OppositeNullWindowSearch<TColor>(depth - 1, ply + 1, -alpha);
+
+#if COLLECT_STATS
+                        long nodesSpent = _statistics.TotalNodes - nodesBefore;
+                        _statistics.ResearchNodes += nodesSpent;
+#endif
+                    }
+                }
+                else
+                {
+                    value = -OppositeNullWindowSearch<TColor>(depth - 1, ply + 1, -alpha);
+                }
+
                 _board.UnmakeMove<TColor>(move);
 
                 if (_manager.IsOver) { return DrawValue; }
@@ -188,7 +226,7 @@ namespace Azusayumi.Core.Search
 
                         nodeType = NodeType.Cut;
 
-                        if (_board.IsQuiet(move))
+                        if (isQuiet)
                         {
                             _killerTable.Write(move, ply);
                             _historyTable.Update<TColor>(move.Key, bonus: depth * depth);
