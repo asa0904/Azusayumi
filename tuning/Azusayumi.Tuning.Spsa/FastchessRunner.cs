@@ -15,8 +15,8 @@ namespace Azusayumi.Tuning.Spsa
 
         internal async Task<double> RunMatchAsync(TunableParameter[] parameters, CancellationToken token)
         {
-            string plusOptions  = string.Join(" ", parameters.Select(static p => $"option.{p.Name}={Math.Round(p.Plus,  MidpointRounding.AwayFromZero)}"));
-            string minusOptions = string.Join(" ", parameters.Select(static p => $"option.{p.Name}={Math.Round(p.Minus, MidpointRounding.AwayFromZero)}"));
+            string plusOptions  = string.Join(" ", parameters.Select(static p => $"option.{p.Name}={p.Plus}"));
+            string minusOptions = string.Join(" ", parameters.Select(static p => $"option.{p.Name}={p.Minus}"));
 
             string engine1 = $"-engine cmd={_options.EnginePath} name=theta+ {plusOptions}";
             string engine2 = $"-engine cmd={_options.EnginePath} name=theta- {minusOptions}";

@@ -27,6 +27,7 @@
                     Max          = spec.MaxValue,
                     Perturbation = perturbation,
                     LearningRate = learningRate,
+                    IsInteger    = spec.IsInteger,
                     Value        = spec.InitialValue,
                 };
             }
@@ -44,6 +45,12 @@
                 p.Delta = _random.Next(2) == 0 ? -1 : 1;
                 p.Plus  = Math.Clamp(p.Value + (ck * p.Delta), p.Min, p.Max);
                 p.Minus = Math.Clamp(p.Value - (ck * p.Delta), p.Min, p.Max);
+
+                if (p.IsInteger)
+                {
+                    p.Plus  = Math.Round(p.Plus,  MidpointRounding.AwayFromZero);
+                    p.Minus = Math.Round(p.Minus, MidpointRounding.AwayFromZero);
+                }
 
                 Console.WriteLine($"{p.Name}: value={p.Value:0.0000}, c={ck:0.0000}, plus={p.Plus:0.0000}, minus={p.Minus:0.0000}");
             }

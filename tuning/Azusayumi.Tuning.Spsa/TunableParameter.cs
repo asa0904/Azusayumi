@@ -6,7 +6,8 @@
         double MinValue,
         double MaxValue,
         double FinalPerturbation,
-        double FinalStepSizeRatio);
+        double FinalStepSizeRatio,
+        bool   IsInteger);
 
     internal class TunableParameter
     {
@@ -15,6 +16,7 @@
         internal double Max { get; init; }
         internal double Perturbation { get; init; }
         internal double LearningRate { get; init; }
+        internal bool IsInteger { get; init; }
 
         internal double Value { get; set; }
         

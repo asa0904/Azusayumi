@@ -129,7 +129,8 @@ namespace Azusayumi.Tuning.Spsa
                         spec.MinValue,
                         spec.MaxValue,
                         spec.FinalPerturbation,
-                        spec.FinalStepSizeRatio);
+                        spec.FinalStepSizeRatio,
+                        spec.IsInteger);
                 }
 
                 SpsaCheckpoint checkpoint = new(
