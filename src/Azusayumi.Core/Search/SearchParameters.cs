@@ -3,25 +3,25 @@
     public static class SearchParameters
     {
 #if TUNING
-        public static ushort TTAgingIncrement   { get; set; } = 4;
-        public static short  HistoryDecayFactor { get; set; } = 8;
-        public static int    LmrDepth           { get; set; } = 4;
-        public static int    LmrMoveCount       { get; set; } = 4;
+        public static ushort TTAgingIncrement   { get; set; } = 3;
+        public static short  HistoryDecayFactor { get; set; } = 11;
+        public static int    LmrDepth           { get; set; } = 2;
+        public static int    LmrMoveCount       { get; set; } = 2;
         public static double LmrScale
         {
             get; set { field = value; SetLmrReductions(_lmrReductions); }
-        } = 0.30;
+        } = 0.37025872997033804;
         public static double LmrOffset
         {
             get; set { field = value; SetLmrReductions(_lmrReductions); }
-        } = 1.0;
+        } = 1.097383164412364;
 #else
-        internal const ushort TTAgingIncrement   = 4;
-        internal const short  HistoryDecayFactor = 8;
-        internal const int    LmrDepth           = 4;
-        internal const int    LmrMoveCount       = 4;
-        private  const double LmrScale           = 0.30;
-        private  const double LmrOffset          = 1.0;
+        internal const ushort TTAgingIncrement   = 3;
+        internal const short  HistoryDecayFactor = 11;
+        internal const int    LmrDepth           = 2;
+        internal const int    LmrMoveCount       = 2;
+        private  const double LmrScale           = 0.37025872997033804;
+        private  const double LmrOffset          = 1.097383164412364;
 #endif
 
         private static readonly int[] _lmrReductions = GenerateLmrReductions();
