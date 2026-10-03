@@ -600,6 +600,29 @@ namespace Azusayumi.Core.GameLogic
             --_ply;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal void MakeNullMove()
+        {
+            _gameStates[_ply + 1] = _gameStates[_ply];
+            ref GameState state = ref _gameStates[++_ply];
+
+            if (state.EnPassantIndex != Square.None)
+            {
+                state.Key ^= Zobrist.GetEnPassantKey(state.EnPassantIndex);
+                state.EnPassantIndex = Square.None;
+            }
+
+            _sideToMove ^= 1;
+            state.Key ^= Zobrist.GetTurnKey();
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal void UnmakeNullMove()
+        {
+            _sideToMove ^= 1;
+            --_ply;
+        }
+
         internal void CopyFrom(Board board)
         {
             _ply            = board._ply;
