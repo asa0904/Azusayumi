@@ -7,6 +7,9 @@
         public static short  HistoryDecayFactor { get; set; } = 11;
         public static int    LmrDepth           { get; set; } = 2;
         public static int    LmrMoveCount       { get; set; } = 2;
+        public static int    NmpDepth           { get; set; } = 4;
+        public static int    NmpDivisor         { get; set; } = 4;
+        public static int    NmpOffset          { get; set; } = 2;
         public static double LmrScale
         {
             get; set { field = value; SetLmrReductions(_lmrReductions); }
@@ -20,6 +23,9 @@
         internal const short  HistoryDecayFactor = 11;
         internal const int    LmrDepth           = 2;
         internal const int    LmrMoveCount       = 2;
+        internal const int    NmpDepth           = 4;
+        internal const int    NmpDivisor         = 4;
+        internal const int    NmpOffset          = 2;
         private  const double LmrScale           = 0.37025872997033804;
         private  const double LmrOffset          = 1.097383164412364;
 #endif

@@ -59,6 +59,15 @@ namespace Azusayumi.Cli
 
             _uciOptions.Add(new TuningOption<double>("LmrOffset", defaultValue: SearchParameters.LmrOffset,
                 action: static offset => SearchParameters.LmrOffset = offset));
+
+            _uciOptions.Add(new TuningOption<int>("NmpDepth", defaultValue: SearchParameters.NmpDepth,
+                action: static depth => SearchParameters.LmrDepth = depth));
+
+            _uciOptions.Add(new TuningOption<int>("NmpDivisor", defaultValue: SearchParameters.NmpDivisor,
+                action: static divisor => SearchParameters.NmpDivisor = divisor));
+
+            _uciOptions.Add(new TuningOption<int>("NmpOffset", defaultValue: SearchParameters.NmpOffset,
+                action: static offset => SearchParameters.NmpOffset = offset));
 #endif
 
             _searchManager.Start<UciLogger>();
