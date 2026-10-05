@@ -1,4 +1,5 @@
-﻿using Azusayumi.Core.GameLogic;
+﻿using Azusayumi.Core.Evaluation;
+using Azusayumi.Core.GameLogic;
 using System.Runtime.CompilerServices;
 
 namespace Azusayumi.Core.Search
@@ -159,6 +160,22 @@ namespace Azusayumi.Core.Search
             Move     bestMove  = Move.Null;
             NodeType nodeType  = NodeType.All;
             bool     isInCheck = _board.IsInCheck<TColor>();
+
+            if (depth >= SearchParameters.NmpDepth
+             && !isInCheck
+             && _board.GetPhase<TColor>() > 0
+             && Evaluator.Evaluate<TColor>(_board) >= beta)
+            {
+                int R = (depth / SearchParameters.NmpDivisor) + SearchParameters.NmpOffset;
+
+                _board.MakeNullMove();
+                int value = -OppositeNullWindowSearch<TColor>(depth - R, ply + 1, -alpha);
+                _board.UnmakeNullMove();
+
+                if (_manager.IsOver) { return DrawValue; }
+
+                if (value >= beta) { return value; }
+            }
 
             MoveBuffer buffer = new(_moveArrayPool.GetSpan(ply));
             MoveGenerator<TColor>.GenerateLegalMoves(ref buffer, _board, isInCheck);
