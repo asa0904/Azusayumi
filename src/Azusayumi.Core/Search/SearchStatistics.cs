@@ -58,7 +58,7 @@
             Console.WriteLine($"Q-Cut Nodes       : {QCutNodes:N0}");
             Console.WriteLine($"First Q-Cut Nodes : {FirstQCutNodes:N0} ({(double)FirstQCutNodes / QCutNodes * 100:F1}%)");
             Console.WriteLine($"Re-Search Count   : {ResearchCount:N0}");
-            Console.WriteLine($"Re-Search Nodes   : {ResearchNodes:N0}");
+            Console.WriteLine($"Re-Search Nodes   : {ResearchNodes:N0} ({(double)ResearchNodes / totalNodes * 100:F1}%)");
             PrintEffectiveBranchingFactor();
             Console.WriteLine($"--------------------------");
         }
