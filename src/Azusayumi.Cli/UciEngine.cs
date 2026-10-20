@@ -68,6 +68,12 @@ namespace Azusayumi.Cli
 
             _uciOptions.Add(new TuningOption<int>("NmpOffset", defaultValue: SearchParameters.NmpOffset,
                 action: static offset => SearchParameters.NmpOffset = offset));
+
+            _uciOptions.Add(new TuningOption<int>("FutilityDepth", defaultValue: SearchParameters.FutilityDepth,
+                action: static depth => SearchParameters.FutilityDepth = depth));
+
+            _uciOptions.Add(new TuningOption<int>("FutilityMargin", defaultValue: SearchParameters.FutilityMargin,
+                action: static margin => SearchParameters.FutilityMargin = margin));
 #endif
 
             _searchManager.Start<UciLogger>();

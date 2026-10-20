@@ -12,6 +12,8 @@ namespace Azusayumi.Core.Search
         public static int    NmpDepth           { get; set; } = 4;
         public static int    NmpDivisor         { get; set; } = 4;
         public static int    NmpOffset          { get; set; } = 2;
+        public static int    FutilityDepth      { get; set; } = 3;
+        public static int    FutilityMargin     { get; set; } = 300;
         public static double LmrScale
         {
             get; set { field = value; SetLmrReductions(_lmrReductions); }
@@ -28,6 +30,8 @@ namespace Azusayumi.Core.Search
         internal const int    NmpDepth           = 4;
         internal const int    NmpDivisor         = 4;
         internal const int    NmpOffset          = 2;
+        internal const int    FutilityDepth      = 3;
+        internal const int    FutilityMargin     = 300;
         private  const double LmrScale           = 0.37025872997033804;
         private  const double LmrOffset          = 1.097383164412364;
 #endif
