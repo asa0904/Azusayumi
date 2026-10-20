@@ -1,4 +1,6 @@
-﻿namespace Azusayumi.Core.Search
+﻿using System.Runtime.CompilerServices;
+
+namespace Azusayumi.Core.Search
 {
     public static class SearchParameters
     {
@@ -32,6 +34,7 @@
 
         private static readonly int[] _lmrReductions = GenerateLmrReductions();
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static int GetLmrReduction(int depth, int moveCount)
         {
             return _lmrReductions[(moveCount << 6) | depth];
