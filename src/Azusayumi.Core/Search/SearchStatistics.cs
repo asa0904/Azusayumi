@@ -11,6 +11,7 @@
         internal long QCutNodes;
         internal long FirstQCutNodes;
 
+        internal bool IsResearch;
         internal int  ResearchCount;
         internal long ResearchNodes;
 
@@ -34,6 +35,7 @@
             QCutNodes      = 0L;
             FirstQCutNodes = 0L;
 
+            IsResearch    = false;
             ResearchCount = 0;
             ResearchNodes = 0L;
 

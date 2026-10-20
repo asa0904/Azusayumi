@@ -12,6 +12,7 @@ namespace Azusayumi.Core.Search
 
 #if COLLECT_STATS
             _statistics.QuiescentNodes++;
+            if (_statistics.IsResearch) { _statistics.ResearchNodes++; }
 #endif
 
             if (ply > _highestDepth) { _highestDepth = ply; }
@@ -72,6 +73,7 @@ namespace Azusayumi.Core.Search
 
 #if COLLECT_STATS
             _statistics.QuiescentNodes++;
+            if (_statistics.IsResearch) { _statistics.ResearchNodes++; }
 #endif
 
             if (ply > _highestDepth) { _highestDepth = ply; }
