@@ -179,6 +179,11 @@ namespace Azusayumi.Core.Search
                 if (value >= beta) { return value; }
             }
 
+            bool canPrune = depth <= SearchParameters.FutilityDepth
+                && !isInCheck
+                && Math.Abs(alpha) < MateValue - MaxPly
+                && Evaluator.Evaluate<TColor>(_board) + (SearchParameters.FutilityMargin * depth) <= alpha;
+
             MoveBuffer buffer = new(_moveArrayPool.GetSpan(ply));
             MoveGenerator<TColor>.GenerateLegalMoves(ref buffer, _board, isInCheck);
             Span<ScoredMove> scoredMoves = buffer.AsSpan();
@@ -192,6 +197,8 @@ namespace Azusayumi.Core.Search
                 Move move = MoveOrdering.Select(i, scoredMoves);
 
                 bool isQuiet = _board.IsQuiet(move);
+
+                if (canPrune && isQuiet && i > 0) { break; }
 
                 _board.MakeMove<TColor>(move);
 
