@@ -96,6 +96,13 @@ namespace Azusayumi.Core.Search
             {
                 Move move = MoveOrdering.Select(i, scoredMoves);
 
+                if (!isInCheck
+                 && move.Type != MoveType.Promotion
+                 && _board.CalculateSee<TColor>(move, alpha: -1, beta: 0) < 0)
+                {
+                    continue;
+                }
+
                 _board.MakeMove<TColor>(move);
                 int value = TColor.IsWhite ? -QuiesceNonPV<Black>(ply + 1, -(beta - 1)) : -QuiesceNonPV<White>(ply + 1, -(beta - 1));
                 _board.UnmakeMove<TColor>(move);
