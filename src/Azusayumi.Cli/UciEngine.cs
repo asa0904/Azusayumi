@@ -41,38 +41,38 @@ namespace Azusayumi.Cli
             
             _uciOptions.Add(new SpinOption("MultiPV", defaultValue: _settings.PVCount, minValue: 1, maxValue: 256,
                 action: multiPV => _settings.PVCount = multiPV));
-#if TUNING
-            _uciOptions.Add(new TuningOption<ushort>("TTAgingIncrement", defaultValue: SearchParameters.TTAgingIncrement,
+#if SPSA
+            _uciOptions.Add(new SpsaOption<ushort>("TTAgingIncrement", defaultValue: SearchParameters.TTAgingIncrement,
                 action: static increment => SearchParameters.TTAgingIncrement = increment));
 
-            _uciOptions.Add(new TuningOption<short>("HistoryDecayFactor", defaultValue: SearchParameters.HistoryDecayFactor,
+            _uciOptions.Add(new SpsaOption<short>("HistoryDecayFactor", defaultValue: SearchParameters.HistoryDecayFactor,
                 action: static factor => SearchParameters.HistoryDecayFactor = factor));
 
-            _uciOptions.Add(new TuningOption<int>("LmrDepth", defaultValue: SearchParameters.LmrDepth,
+            _uciOptions.Add(new SpsaOption<int>("LmrDepth", defaultValue: SearchParameters.LmrDepth,
                 action: static depth => SearchParameters.LmrDepth = depth));
 
-            _uciOptions.Add(new TuningOption<int>("LmrMoveCount", defaultValue: SearchParameters.LmrMoveCount,
+            _uciOptions.Add(new SpsaOption<int>("LmrMoveCount", defaultValue: SearchParameters.LmrMoveCount,
                 action: static count => SearchParameters.LmrMoveCount = count));
 
-            _uciOptions.Add(new TuningOption<double>("LmrScale", defaultValue: SearchParameters.LmrScale,
+            _uciOptions.Add(new SpsaOption<double>("LmrScale", defaultValue: SearchParameters.LmrScale,
                 action: static scale => SearchParameters.LmrScale = scale));
 
-            _uciOptions.Add(new TuningOption<double>("LmrOffset", defaultValue: SearchParameters.LmrOffset,
+            _uciOptions.Add(new SpsaOption<double>("LmrOffset", defaultValue: SearchParameters.LmrOffset,
                 action: static offset => SearchParameters.LmrOffset = offset));
 
-            _uciOptions.Add(new TuningOption<int>("NmpDepth", defaultValue: SearchParameters.NmpDepth,
+            _uciOptions.Add(new SpsaOption<int>("NmpDepth", defaultValue: SearchParameters.NmpDepth,
                 action: static depth => SearchParameters.LmrDepth = depth));
 
-            _uciOptions.Add(new TuningOption<int>("NmpDivisor", defaultValue: SearchParameters.NmpDivisor,
+            _uciOptions.Add(new SpsaOption<int>("NmpDivisor", defaultValue: SearchParameters.NmpDivisor,
                 action: static divisor => SearchParameters.NmpDivisor = divisor));
 
-            _uciOptions.Add(new TuningOption<int>("NmpOffset", defaultValue: SearchParameters.NmpOffset,
+            _uciOptions.Add(new SpsaOption<int>("NmpOffset", defaultValue: SearchParameters.NmpOffset,
                 action: static offset => SearchParameters.NmpOffset = offset));
 
-            _uciOptions.Add(new TuningOption<int>("FutilityDepth", defaultValue: SearchParameters.FutilityDepth,
+            _uciOptions.Add(new SpsaOption<int>("FutilityDepth", defaultValue: SearchParameters.FutilityDepth,
                 action: static depth => SearchParameters.FutilityDepth = depth));
 
-            _uciOptions.Add(new TuningOption<int>("FutilityMargin", defaultValue: SearchParameters.FutilityMargin,
+            _uciOptions.Add(new SpsaOption<int>("FutilityMargin", defaultValue: SearchParameters.FutilityMargin,
                 action: static margin => SearchParameters.FutilityMargin = margin));
 #endif
 

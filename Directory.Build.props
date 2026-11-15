@@ -6,15 +6,15 @@
 		<FileVersion>$(EngineVersion).0</FileVersion>
 	</PropertyGroup>
 	<PropertyGroup>
-		<Configurations>Debug;Release;ReleaseWithStats;Tuning;</Configurations>
+		<Configurations>Debug;Release;ReleaseWithStats;SPSA;</Configurations>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'ReleaseWithStats'">
 		<DefineConstants>$(DefineConstants);COLLECT_STATS</DefineConstants>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)' == 'Tuning'">
-		<DefineConstants>$(DefineConstants);TUNING</DefineConstants>
+	<PropertyGroup Condition="'$(Configuration)' == 'SPSA'">
+		<DefineConstants>$(DefineConstants);SPSA</DefineConstants>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)' == 'ReleaseWithStats' Or '$(Configuration)' == 'Tuning'">
+	<PropertyGroup Condition="'$(Configuration)' == 'ReleaseWithStats' Or '$(Configuration)' == 'SPSA'">
 		<Optimize>true</Optimize>
 	</PropertyGroup>
 </Project>

@@ -4,7 +4,7 @@ namespace Azusayumi.Core.Search
 {
     public static class SearchParameters
     {
-#if TUNING
+#if SPSA
         public static ushort TTAgingIncrement   { get; set; } = 3;
         public static short  HistoryDecayFactor { get; set; } = 11;
         public static int    LmrDepth           { get; set; } = 2;

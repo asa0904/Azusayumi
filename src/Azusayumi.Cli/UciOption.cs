@@ -111,14 +111,14 @@
         }
     }
 
-#if TUNING
-    internal class TuningOption<T> : IUciOption where T : struct, System.Numerics.INumber<T>
+#if SPSA
+    internal class SpsaOption<T> : IUciOption where T : struct, System.Numerics.INumber<T>
     {
         private readonly string _name;
         private readonly T _default;
         private readonly Action<T> _action;
 
-        internal TuningOption(string name, T defaultValue, Action<T> action)
+        internal SpsaOption(string name, T defaultValue, Action<T> action)
         {
             _name    = name;
             _default = defaultValue;
