@@ -42,11 +42,11 @@ namespace Azusayumi.Core.Search
             MoveBuffer buffer = new(_moveArrayPool.GetSpan(ply));
             MoveGenerator<TColor>.GenerateLegalMoves(ref buffer, _board, isInCheck);
             Span<ScoredMove> scoredMoves = buffer.AsSpan();
-            MoveOrdering.Score<TColor>(scoredMoves, ttMove, _killerTable[ply, 0], _killerTable[ply, 1], _historyTable, _board);
+            scoredMoves.Score<TColor>(ttMove, _killerTable[ply, 0], _killerTable[ply, 1], _historyTable, _board);
 
             for (int i = 0; i < scoredMoves.Length; i++)
             {
-                Move move = MoveOrdering.Select(i, scoredMoves);
+                Move move = scoredMoves.Select(i);
 
                 _board.MakeMove<TColor>(move);
 
@@ -190,11 +190,11 @@ namespace Azusayumi.Core.Search
             
             Move firstKiller  = _killerTable[ply, 0];
             Move secondKiller = _killerTable[ply, 1];
-            MoveOrdering.Score<TColor>(scoredMoves, ttMove, firstKiller, secondKiller, _historyTable, _board);
+            scoredMoves.Score<TColor>(ttMove, firstKiller, secondKiller, _historyTable, _board);
 
             for (int i = 0; i < scoredMoves.Length; i++)
             {
-                Move move = MoveOrdering.Select(i, scoredMoves);
+                Move move = scoredMoves.Select(i);
 
                 bool isQuiet = _board.IsQuiet(move);
 

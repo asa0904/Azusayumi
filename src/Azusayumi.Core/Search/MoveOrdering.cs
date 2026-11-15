@@ -5,7 +5,7 @@ namespace Azusayumi.Core.Search
 {
     internal record struct ScoredMove(Move Move, short Score);
 
-    internal class MoveOrdering
+    internal static class MoveOrdering
     {
         private const int Quiet        = 0;
         private const int BadCapture   = HistoryTable.Max + 1;
@@ -30,7 +30,7 @@ namespace Azusayumi.Core.Search
         private static readonly short[] _mvvLvaScores = GenerateMvvLvaScores();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static void ScoreCaptures(Span<ScoredMove> scoredMoves, Board board)
+        internal static void ScoreCaptures(this Span<ScoredMove> scoredMoves, Board board)
         {
             for (int i = 0; i < scoredMoves.Length; i++)
             {
@@ -55,7 +55,7 @@ namespace Azusayumi.Core.Search
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static void Score<TColor>(Span<ScoredMove> scoredMoves,
+        internal static void Score<TColor>(this Span<ScoredMove> scoredMoves,
             Move ttMove, Move firstKiller, Move secondKiller, HistoryTable historyTable, Board board)
             where TColor : struct, IColor
         {
@@ -99,7 +99,7 @@ namespace Azusayumi.Core.Search
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static Move Select(int index, Span<ScoredMove> scoredMoves)
+        internal static Move Select(this Span<ScoredMove> scoredMoves, int index)
         {
             int bestIndex = index;
             for (int i = index + 1; i < scoredMoves.Length; i++)
@@ -121,7 +121,7 @@ namespace Azusayumi.Core.Search
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static void InsertBefore(int from, int to, Span<RootMove> rootMoves)
+        internal static void InsertBefore(this Span<RootMove> rootMoves, int from, int to)
         {
             RootMove tmp = rootMoves[from];
             for (int i = from; i > to; i--)

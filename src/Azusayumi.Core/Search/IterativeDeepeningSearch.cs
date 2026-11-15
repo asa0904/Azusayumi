@@ -105,7 +105,7 @@ namespace Azusayumi.Core.Search
                         _pvTable.Write(ply: 0, move);
                         rootMoves[i].SavePV(_pvTable.PV);
 
-                        MoveOrdering.InsertBefore(from: i, to: pvIndex, rootMoves);
+                        rootMoves.InsertBefore(from: i, to: pvIndex);
 
                         if (_threadId == 0 && _nodes > OutputLimit)
                         {

@@ -31,11 +31,11 @@ namespace Azusayumi.Core.Search
             if (isInCheck) { MoveGenerator<TColor>.GenerateEvasionMoves(ref buffer, _board); }
             else           { MoveGenerator<TColor>.GenerateTacticalMoves(ref buffer, _board); }
             Span<ScoredMove> scoredMoves = buffer.AsSpan();
-            MoveOrdering.ScoreCaptures(scoredMoves, _board);
+            scoredMoves.ScoreCaptures(_board);
 
             for (int i = 0; i < scoredMoves.Length; i++)
             {
-                Move move = MoveOrdering.Select(i, scoredMoves);
+                Move move = scoredMoves.Select(i);
 
                 _board.MakeMove<TColor>(move);
                 int value = TColor.IsWhite ? -QuiescePV<Black>(ply + 1, -beta, -alpha) : -QuiescePV<White>(ply + 1, -beta, -alpha);
@@ -90,11 +90,11 @@ namespace Azusayumi.Core.Search
             if (isInCheck) { MoveGenerator<TColor>.GenerateEvasionMoves(ref buffer, _board); }
             else           { MoveGenerator<TColor>.GenerateTacticalMoves(ref buffer, _board); }
             Span<ScoredMove> scoredMoves = buffer.AsSpan();
-            MoveOrdering.ScoreCaptures(scoredMoves, _board);
+            scoredMoves.ScoreCaptures(_board);
 
             for (int i = 0; i < scoredMoves.Length; i++)
             {
-                Move move = MoveOrdering.Select(i, scoredMoves);
+                Move move = scoredMoves.Select(i);
 
                 if (!isInCheck
                  && move.Type != MoveType.Promotion

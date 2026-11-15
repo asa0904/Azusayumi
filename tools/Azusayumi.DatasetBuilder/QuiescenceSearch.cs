@@ -34,11 +34,11 @@ namespace Azusayumi.DatasetBuilder
             {
                 scoredMoves[i].Move = moves[i];
             }
-            MoveOrdering.ScoreCaptures(scoredMoves, board);
+            scoredMoves.ScoreCaptures(board);
 
             for (int i = 0; i < scoredMoves.Length; i++)
             {
-                Move move = MoveOrdering.Select(i, scoredMoves);
+                Move move = scoredMoves.Select(i);
 
                 board.MakeMove<TColor>(move);
                 int value = TColor.IsWhite ? -Quiesce<Black>(board, -beta, -alpha) : -Quiesce<White>(board, -beta, -alpha);
