@@ -7,12 +7,14 @@ namespace Azusayumi.Core.Search
 
     internal class MoveOrdering
     {
-        private const int Quiet = 0;
+        private const int Quiet        = 0;
+        private const int BadCapture   = HistoryTable.Max + 1;
+        private const int SecondKiller = BadCapture + Px + Q + 1;
+        private const int FirstKiller  = SecondKiller + 1;
+        private const int GoodCapture  = FirstKiller  + 1;
+        private const int TT           = GoodCapture + Px + Q + 1;
 
-        private const int SecondKiller = HistoryTable.Max + 1;
-        private const int FirstKiller  = HistoryTable.Max + 2;
-
-        private const int Kx = FirstKiller + 1;
+        private const int Kx = Quiet;
         private const int Qx = Kx + 1;
         private const int Rx = Kx + 2;
         private const int Bx = Kx + 3;
@@ -25,17 +27,7 @@ namespace Azusayumi.Core.Search
         private const int R = 3 * PieceType.Length;
         private const int Q = 4 * PieceType.Length;
 
-        private const int TT = Px + Q + 1;
-
-        private static readonly short[] _mvvLvaScores =
-        [
-            Px+P, Px+N, Px+B, Px+R, Px+Q, Quiet, Quiet, Quiet,
-            Nx+P, Nx+N, Nx+B, Nx+R, Nx+Q, Quiet, Quiet, Quiet,
-            Bx+P, Bx+N, Bx+B, Bx+R, Bx+Q, Quiet, Quiet, Quiet,
-            Rx+P, Rx+N, Rx+B, Rx+R, Rx+Q, Quiet, Quiet, Quiet,
-            Qx+P, Qx+N, Qx+B, Qx+R, Qx+Q, Quiet, Quiet, Quiet,
-            Kx+P, Kx+N, Kx+B, Kx+R, Kx+Q, Quiet, Quiet, Quiet,
-        ];
+        private static readonly short[] _mvvLvaScores = GenerateMvvLvaScores();
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static void ScoreCaptures(Span<ScoredMove> scoredMoves, Board board)
@@ -47,7 +39,7 @@ namespace Azusayumi.Core.Search
                 int moveType = move.Type;
                 if (moveType == MoveType.EnPassant)
                 {
-                    scoredMoves[i].Score = Px + P;
+                    scoredMoves[i].Score = Px + P + GoodCapture;
                 }
                 else if (moveType == MoveType.Castling)
                 {
@@ -81,10 +73,15 @@ namespace Azusayumi.Core.Search
                 {
                     int attacker = board.GetPieceType(move.OriginIndex);
                     scoredMoves[i].Score = _mvvLvaScores[(attacker << 3) | victim];
+
+                    if (board.CalculateSee<TColor>(move, alpha: -1, beta: 0) < 0)
+                    {
+                        scoredMoves[i].Score += BadCapture - GoodCapture;
+                    }
                 }
                 else if (move.Type == MoveType.EnPassant)
                 {
-                    scoredMoves[i].Score = Px + P;
+                    scoredMoves[i].Score = Px + P + GoodCapture;
                 }
                 else if (move == firstKiller)
                 {
@@ -132,6 +129,26 @@ namespace Azusayumi.Core.Search
                 rootMoves[i] = rootMoves[i - 1];
             }
             rootMoves[to] = tmp;
+        }
+
+        private static short[] GenerateMvvLvaScores()
+        {
+            short[] scores =
+            [
+                Px+P, Px+N, Px+B, Px+R, Px+Q, Quiet, Quiet, Quiet,
+                Nx+P, Nx+N, Nx+B, Nx+R, Nx+Q, Quiet, Quiet, Quiet,
+                Bx+P, Bx+N, Bx+B, Bx+R, Bx+Q, Quiet, Quiet, Quiet,
+                Rx+P, Rx+N, Rx+B, Rx+R, Rx+Q, Quiet, Quiet, Quiet,
+                Qx+P, Qx+N, Qx+B, Qx+R, Qx+Q, Quiet, Quiet, Quiet,
+                Kx+P, Kx+N, Kx+B, Kx+R, Kx+Q, Quiet, Quiet, Quiet,
+            ];
+
+            for (int i = 0; i < scores.Length; i++)
+            {
+                scores[i] += GoodCapture;
+            }
+
+            return scores;
         }
     }
 }
