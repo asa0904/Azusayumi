@@ -215,6 +215,92 @@ namespace Azusayumi.Core.GameLogic
             _blackKingIndex = Bitboard.GetLsb(GetFriends<Black>(PieceType.King));
         }
 
+        public void Set(BoardSnapshot snapshot)
+        {
+            _whitePieces = snapshot.WhitePieces;
+            _blackPieces = snapshot.BlackPieces;
+            _occupancy   = _whitePieces | _blackPieces;
+
+            _whiteBitboards[PieceType.King]   = snapshot.Kings   & _whitePieces;
+            _whiteBitboards[PieceType.Queen]  = snapshot.Queens  & _whitePieces;
+            _whiteBitboards[PieceType.Rook]   = snapshot.Rooks   & _whitePieces;
+            _whiteBitboards[PieceType.Bishop] = snapshot.Bishops & _whitePieces;
+            _whiteBitboards[PieceType.Knight] = snapshot.Knights & _whitePieces;
+            _whiteBitboards[PieceType.Pawn]   = snapshot.Pawns   & _whitePieces;
+
+            _blackBitboards[PieceType.King]   = snapshot.Kings   & _blackPieces;
+            _blackBitboards[PieceType.Queen]  = snapshot.Queens  & _blackPieces;
+            _blackBitboards[PieceType.Rook]   = snapshot.Rooks   & _blackPieces;
+            _blackBitboards[PieceType.Bishop] = snapshot.Bishops & _blackPieces;
+            _blackBitboards[PieceType.Knight] = snapshot.Knights & _blackPieces;
+            _blackBitboards[PieceType.Pawn]   = snapshot.Pawns   & _blackPieces;
+
+            for (int i = 0; i < _pieceTypes.Length; i++) { _pieceTypes[i] = PieceType.None; }
+            _whitePhase = 0;
+            _blackPhase = 0;
+
+            ulong key = 0UL;
+            Score score = Score.Zero;
+
+            for (int pieceType = PieceType.Pawn; pieceType < _whiteBitboards.Length; pieceType++)
+            {
+                ulong pieces = _whiteBitboards[pieceType];
+                while (pieces != 0)
+                {
+                    int squareIndex = Bitboard.PopLsb(ref pieces);
+
+                    _pieceTypes[squareIndex] = pieceType;
+                    _whitePhase += GamePhase.GetWeight(pieceType);
+
+                    key ^= Zobrist.GetPositionKey<White>(pieceType, squareIndex);
+                    score += PieceSquareTables.GetScore<White>(pieceType, squareIndex);
+                }
+            }
+
+            for (int pieceType = PieceType.Pawn; pieceType < _blackBitboards.Length; pieceType++)
+            {
+                ulong pieces = _blackBitboards[pieceType];
+                while (pieces != 0)
+                {
+                    int squareIndex = Bitboard.PopLsb(ref pieces);
+
+                    _pieceTypes[squareIndex] = pieceType;
+                    _blackPhase += GamePhase.GetWeight(pieceType);
+
+                    key ^= Zobrist.GetPositionKey<Black>(pieceType, squareIndex);
+                    score += PieceSquareTables.GetScore<Black>(pieceType, squareIndex);
+                }
+            }
+
+            _sideToMove = snapshot.IsWhiteToMove ? Color.White : Color.Black;
+            if (_sideToMove == Color.Black) { key ^= Zobrist.GetTurnKey(); }
+
+            byte castlingRights = snapshot.CastlingRights;
+            key ^= Zobrist.GetCastlingRightKey(castlingRights);
+
+            byte enPassantIndex = snapshot.EnPassantIndex;
+            if (enPassantIndex != Square.None)
+            {
+                key ^= Zobrist.GetEnPassantKey(enPassantIndex);
+            }
+
+            byte halfmoveClock = snapshot.HalfmoveClock;
+
+            _ply = halfmoveClock;
+            _gameStates[_ply] = new GameState()
+            {
+                Key            = key,
+                Score          = score,
+                CastlingRights = castlingRights,
+                EnPassantIndex = enPassantIndex,
+                HalfmoveClock  = halfmoveClock,
+                CapturedPiece  = PieceType.None,
+            };
+
+            _whiteKingIndex = Bitboard.GetLsb(GetFriends<White>(PieceType.King));
+            _blackKingIndex = Bitboard.GetLsb(GetFriends<Black>(PieceType.King));
+        }
+
         public override string ToString()
         {
             System.Text.StringBuilder fen = new();
@@ -268,6 +354,23 @@ namespace Azusayumi.Core.GameLogic
             fen.Append(((_ply - _sideToMove) / 2) + 1);
 
             return fen.ToString();
+        }
+
+        public BoardSnapshot ToSnapshot()
+        {
+            return new BoardSnapshot(
+                Pawns:   GetFriends<White>(PieceType.Pawn)   | GetFriends<Black>(PieceType.Pawn),
+                Knights: GetFriends<White>(PieceType.Knight) | GetFriends<Black>(PieceType.Knight),
+                Bishops: GetFriends<White>(PieceType.Bishop) | GetFriends<Black>(PieceType.Bishop),
+                Rooks:   GetFriends<White>(PieceType.Rook)   | GetFriends<Black>(PieceType.Rook),
+                Queens:  GetFriends<White>(PieceType.Queen)  | GetFriends<Black>(PieceType.Queen),
+                Kings:   GetFriends<White>(PieceType.King)   | GetFriends<Black>(PieceType.King),
+                WhitePieces: _whitePieces,
+                BlackPieces: _blackPieces,
+                CastlingRights: _gameStates[_ply].CastlingRights,
+                EnPassantIndex: _gameStates[_ply].EnPassantIndex,
+                HalfmoveClock:  _gameStates[_ply].HalfmoveClock,
+                IsWhiteToMove:  IsWhiteToMove);
         }
 
         public void Print()
