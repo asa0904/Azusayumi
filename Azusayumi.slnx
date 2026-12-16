@@ -15,6 +15,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Azusayumi.DatasetBuilder/Azusayumi.DatasetBuilder.csproj" Id="da47e97d-a2d3-4b8e-a984-88e6b31f44bf" />
+    <Project Path="tools/Azusayumi.DatasetIO/Azusayumi.DatasetIO.csproj" Id="3662f253-9406-4d2d-95a3-bcbf6ce6db18" />
   </Folder>
   <Folder Name="/tuning/">
     <Project Path="tuning/Azusayumi.Tuning.GD/Azusayumi.Tuning.GD.csproj" Id="3a12b621-9ad0-49af-9326-73fa5c91e81b" />
