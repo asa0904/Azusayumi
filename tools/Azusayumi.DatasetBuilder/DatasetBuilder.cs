@@ -1,4 +1,5 @@
 ﻿using Azusayumi.Core.GameLogic;
+using Azusayumi.DatasetIO;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -15,11 +16,11 @@ namespace Azusayumi.DatasetBuilder
             int count = 0;
             int games = 0;
 
-            using StreamWriter writer = new(output, _append);
+            using DatasetWriter writer = new(output, _append);
 
             foreach ((string pgn, string result) in EnumerateGames(source))
             {
-                count += Build(writer, pgn, result);
+                count += WritePositions(writer, pgn, result);
                 games++;
 
                 if ((games & 0b111111) == 0)
@@ -32,17 +33,9 @@ namespace Azusayumi.DatasetBuilder
             Console.WriteLine($"Saved to {output}");
         }
 
-        private int Build(StreamWriter writer, string pgn, string result)
+        private int WritePositions(DatasetWriter writer, string pgn, string result)
         {
-            float floatResult = result switch
-            {
-                "1-0"     => 1.0F,
-                "0-1"     => 0.0F,
-                "1/2-1/2" => 0.5F,
-                _ => throw new ArgumentException($"Unknown PGN result: {result}")
-            };
-
-            _board.Set("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+            _board.Set(BoardSnapshot.InitialPosition);
 
             int count = 0;
             MatchCollection matches = MoveCommentRegex().Matches(pgn);
@@ -64,7 +57,7 @@ namespace Azusayumi.DatasetBuilder
 
                 if (Math.Abs(score) > _maxScore) { continue; }
 
-                writer.WriteLine($"{_board} ; {floatResult}");
+                writer.Write(_board, result);
                 count++;
             }
 
