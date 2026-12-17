@@ -1,7 +1,7 @@
-﻿namespace Azusayumi.Tuning.GD
-{
-    internal record struct DatasetEntry(string Fen, float Result);
+﻿using Azusayumi.DatasetIO;
 
+namespace Azusayumi.Tuning.GD
+{
     internal class Dataset
     {
         private readonly DatasetEntry[] _dataset;
@@ -10,17 +10,13 @@
         {
             if (!File.Exists(filePath)) { throw new FileNotFoundException("Dataset file was not found.", filePath); }
 
-            IEnumerable<string> dataset = File.ReadLines(filePath);
-            _dataset = new DatasetEntry[dataset.Count()];
+            using DatasetReader reader = new(filePath);
+            _dataset = new DatasetEntry[reader.PositionCount];
 
             int count = 0;
-            foreach (ReadOnlySpan<char> line in dataset)
+            while (reader.TryReadPosition(out DatasetEntry entry))
             {
-                int separateIndex = line.IndexOf(";");
-
-                _dataset[count].Fen    = line[..separateIndex].Trim().ToString();
-                _dataset[count].Result = float.Parse(line[(separateIndex + 1)..].Trim());
-                count++;
+                _dataset[count++] = entry;
 
                 if ((count & 0b111111) == 0) { Console.Write($"\rLoading dataset... {100 * count / _dataset.Length}%"); }
             }

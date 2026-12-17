@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Azusayumi.Core\Azusayumi.Core.csproj" />
+    <ProjectReference Include="..\..\tools\Azusayumi.DatasetIO\Azusayumi.DatasetIO.csproj" />
     <ProjectReference Include="..\..\tuning\Azusayumi.Tuning.GD\Azusayumi.Tuning.GD.csproj" />
   </ItemGroup>
 

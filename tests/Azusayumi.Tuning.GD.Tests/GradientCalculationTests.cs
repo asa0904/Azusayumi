@@ -1,4 +1,6 @@
 ﻿using Azusayumi.Core.Evaluation;
+using Azusayumi.Core.GameLogic;
+using Azusayumi.DatasetIO;
 
 namespace Azusayumi.Tuning.GD.Tests
 {
@@ -15,8 +17,10 @@ namespace Azusayumi.Tuning.GD.Tests
             GradientBuffer analytics = new(weights);
             GradientBuffer numerics  = new(weights);
 
+            Board board = new(historyCapacity: 2);
+            board.Set(fen);
             float result = new Random(2006_09_04).Next(3) / 2.0F;
-            DatasetEntry entry = new(fen, result);
+            DatasetEntry entry = new(board.ToSnapshot(), result);
 
             model.AccumulateGradients(entry, analytics);
             CalculateGradientNumerically(entry, weights, numerics);
@@ -74,20 +78,20 @@ namespace Azusayumi.Tuning.GD.Tests
 
                     // MG
                     weights[term, index] = origin + epsilonMG;
-                    double pred1  = model.Predict(entry.Fen);
+                    double pred1  = model.Predict(entry.BoardSnapshot);
                     double error1 = pred1 - entry.Result;
 
                     weights[term, index] = origin - epsilonMG;
-                    double pred2  = model.Predict(entry.Fen);
+                    double pred2  = model.Predict(entry.BoardSnapshot);
                     double error2 = pred2 - entry.Result;
 
                     // EG
                     weights[term, index] = origin + epsilonEG;
-                    double pred3  = model.Predict(entry.Fen);
+                    double pred3  = model.Predict(entry.BoardSnapshot);
                     double error3 = pred3 - entry.Result;
 
                     weights[term, index] = origin - epsilonEG;
-                    double pred4  = model.Predict(entry.Fen);
+                    double pred4  = model.Predict(entry.BoardSnapshot);
                     double error4 = pred4 - entry.Result;
 
                     double gradientMG = ((error1 * error1) - (error2 * error2)) / (2 * Epsilon);

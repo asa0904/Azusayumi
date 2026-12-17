@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Azusayumi.Core\Azusayumi.Core.csproj" />
+    <ProjectReference Include="..\..\tools\Azusayumi.DatasetIO\Azusayumi.DatasetIO.csproj" />
   </ItemGroup>
 
 </Project>

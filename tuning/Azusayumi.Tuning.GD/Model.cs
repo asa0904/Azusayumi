@@ -1,5 +1,6 @@
 ﻿using Azusayumi.Core.Evaluation;
 using Azusayumi.Core.GameLogic;
+using Azusayumi.DatasetIO;
 
 namespace Azusayumi.Tuning.GD
 {
@@ -12,9 +13,9 @@ namespace Azusayumi.Tuning.GD
 
         private static readonly double Log10 = Math.Log(10.0);
 
-        internal double Predict(string fen)
+        internal double Predict(BoardSnapshot snapshot)
         {
-            _board.Set(fen);
+            _board.Set(snapshot);
             _context.Clear();
 
             return Sigmoid(Evaluator.Evaluate(_board, _context));
@@ -22,7 +23,7 @@ namespace Azusayumi.Tuning.GD
 
         internal double AccumulateGradients(DatasetEntry entry, GradientBuffer gradients)
         {
-            double prediction = Predict(entry.Fen);
+            double prediction = Predict(entry.BoardSnapshot);
             double error      = prediction - entry.Result;
             double phase      = (double)_board.Phase / GamePhase.Max;
             Score  gradient   = new Score(phase, 1.0 - phase) * 2.0 * error * (_k / 400.0 * Log10) * prediction * (1.0 - prediction);
