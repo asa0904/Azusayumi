@@ -29,7 +29,7 @@
         {
             string currentDirectory = Environment.CurrentDirectory;
             string sourcePath       = Path.Combine(currentDirectory, "games.pgn");
-            string outputPath       = Path.Combine(currentDirectory, "dataset.txt");
+            string outputPath       = Path.Combine(currentDirectory, "dataset.bin");
             bool   append           = false;
             int    maxScore         = 300;
 
@@ -83,10 +83,10 @@
 
 Options:
   -s, --source <PATH>           Source games.
-                                Default: ./games.pgn
+                                Default: games.pgn
 
   -o, --output <PATH>           Output file for the generated dataset.
-                                Default: ./dataset.txt
+                                Default: dataset.bin
 
   -a, --append                  Append to the output file.
 
@@ -96,7 +96,7 @@ Options:
   -?, -h, --help                Show help.
 
 Examples:
-  Azusayumi.DatasetBuilder build --source selfplay.pgn --output dataset.txt --append --max-score 500");
+  Azusayumi.DatasetBuilder build --source selfplay.pgn --output dataset.bin --append --max-score 500");
             }
         }
 

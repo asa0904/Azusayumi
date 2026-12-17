@@ -28,7 +28,7 @@
         private static void ProcessTrainWeights(string[] args)
         {
             string currentDirectory = Environment.CurrentDirectory;
-            string datasetPath      = Path.Combine(currentDirectory, "dataset.txt");
+            string datasetPath      = Path.Combine(currentDirectory, "dataset.bin");
             string outputPath       = Path.Combine(currentDirectory, "weights.txt");
             int    epochs           = 100;
             double learningRate     = 0.1;
@@ -92,10 +92,10 @@
 
 Options:
   -d, --dataset <PATH>              Training dataset.
-                                    Default: ./dataset.txt
+                                    Default: dataset.bin
 
   -o, --output <PATH>               Output file for optimized weights.
-                                    Default: ./weights.txt
+                                    Default: weights.txt
 
   -l, --learning-rate <VALUE>       Learning rate.
                                     Default: 0.1
@@ -106,7 +106,7 @@ Options:
   -?, -h, --help                    Show help.
 
 Examples:
-  Azusayumi.Tuning.GD train --dataset training.txt --output tuned.txt --learning-rate 0.01 --epochs 200");
+  Azusayumi.Tuning.GD train --dataset train-data.bin --output tuned-weights.txt --learning-rate 0.01 --epochs 200");
             }
         }
 
