@@ -1,11 +1,13 @@
 # Azusayumi
 Azusayumi is a UCI chess engine written in C#.
-It is currently a baseline implementation featuring only basic search algorithms.
+Its goal is to push the limits of handcrafted evaluation while maintaining a balance between speed and readability, using only safe C# code.
 
 ## Features
+
 ### Board Representation
 - Bitboards with Little-Endian Rank-File Mapping
 - Black Magic Bitboards
+
 ### Search
 - Iterative Deepening
 - Principal Variation Search
@@ -14,16 +16,22 @@ It is currently a baseline implementation featuring only basic search algorithms
 - Move Ordering
   - Hash Move
   - MVV-LVA
+  - Static Exchange Evaluation
   - Killer Move
   - History Heuristic
+- Late Move Reductions
+- Null Move Pruning
+- Futility Pruning
 - Lazy SMP
+- 
 ### Evaluation
 - Material
 - Piece-Square Tables
 - Mobility
+
 ### Automated Tuning
-- Logistic Regression
-- Adam
+- Texel's Tuning
+- SPSA
 
 ## Build
 With the .NET 10 SDK installed, run:
